@@ -1,5 +1,6 @@
 import { startTransition, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from '@tanstack/react-router'
 
 type ExpensePreview = {
   description: string
@@ -122,8 +123,8 @@ function App() {
         <nav aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
           <a href="#why-cito">Why Cito</a>
-          <a className="nav-sign-in" href="#capture">Sign in</a>
-          <a className="button button-small" href="#capture">Start tracking</a>
+          <Link className="nav-sign-in nav-button" to="/sign-in" search={{ intent: 'returning' }}>Sign in</Link>
+          <Link className="button button-small" to="/sign-in" search={{ intent: 'new' }}>Start tracking</Link>
         </nav>
       </header>
 
@@ -134,7 +135,7 @@ function App() {
             <h1>Spend.<br /><em>Say it.</em><br />Done.</h1>
             <p className="hero-description">Cito turns a few quick words into a clear Expense. No forms. No budgets. No losing track.</p>
             <div className="hero-actions">
-              <a className="button" href="#capture">Start tracking free <ArrowIcon /></a>
+              <Link className="button" to="/sign-in" search={{ intent: 'new' }}>Start tracking free <ArrowIcon /></Link>
               <a className="text-link" href="#how-it-works">See how it works <ArrowIcon /></a>
             </div>
             <p className="hero-assurance">One private ledger. No bank linking.</p>
@@ -219,7 +220,7 @@ function App() {
           <div className="month-copy">
             <h2 id="month-title">Your month,<br />without the noise.</h2>
             <p>Every Expense stays easy to find. Search a Description, filter a Category, or scan what you spent this month.</p>
-            <a className="text-link" href="#capture">Start your first Expense <ArrowIcon /></a>
+            <Link className="text-link" to="/sign-in" search={{ intent: 'new' }}>Start your first Expense <ArrowIcon /></Link>
           </div>
           <div className="ledger" aria-label="Example expense history">
             <div className="ledger-heading"><span>June</span><strong>$248.60</strong></div>
@@ -241,7 +242,7 @@ function App() {
         <section className="closing" aria-labelledby="closing-title">
           <div className="closing-copy">
             <h2 id="closing-title">Make room for<br />what matters.</h2>
-            <a className="button button-inverse" href="#capture">Start tracking free <ArrowIcon /></a>
+            <Link className="button button-inverse" to="/sign-in" search={{ intent: 'new' }}>Start tracking free <ArrowIcon /></Link>
           </div>
           <aside className="closing-receipt" aria-label="Cito capture example">
             <div className="closing-receipt-top"><span>Cito is ready</span><span>Now</span></div>
