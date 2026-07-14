@@ -1,4 +1,4 @@
-import { startTransition, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 
@@ -89,10 +89,42 @@ function MicIcon() {
   )
 }
 
+function MenuIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+      <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+      <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function App() {
   const [capture, setCapture] = useState('Lunch $15 cash')
   const [preview, setPreview] = useState(defaultPreview)
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!isMenuOpen) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setIsMenuOpen(false)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = ''
+    }
+  }, [isMenuOpen])
 
   function handleCapture(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -120,13 +152,42 @@ function App() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="Cito home">cito<span>.</span></a>
-        <nav aria-label="Main navigation">
+        <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
           <a href="#why-cito">Why Cito</a>
           <Link className="nav-sign-in nav-button" to="/sign-in" search={{ intent: 'returning' }}>Sign in</Link>
           <Link className="button button-small" to="/sign-in" search={{ intent: 'new' }}>Start tracking</Link>
         </nav>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-controls="mobile-navigation"
+          aria-expanded={isMenuOpen}
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => setIsMenuOpen(true)}
+        >
+          <MenuIcon />
+        </button>
       </header>
+
+      {isMenuOpen && (
+        <>
+          <button className="menu-backdrop" type="button" aria-label="Close menu" onClick={() => setIsMenuOpen(false)} />
+          <aside className="mobile-drawer" id="mobile-navigation" aria-label="Mobile navigation">
+            <div className="drawer-header">
+              <span>Menu</span>
+              <button className="drawer-close" type="button" aria-label="Close menu" onClick={() => setIsMenuOpen(false)}><CloseIcon /></button>
+            </div>
+            <nav className="drawer-nav">
+              <a href="#how-it-works" onClick={() => setIsMenuOpen(false)}>How it works <ArrowIcon /></a>
+              <a href="#why-cito" onClick={() => setIsMenuOpen(false)}>Why Cito <ArrowIcon /></a>
+              <Link to="/sign-in" search={{ intent: 'returning' }} onClick={() => setIsMenuOpen(false)}>Sign in <ArrowIcon /></Link>
+              <Link className="button drawer-cta" to="/sign-in" search={{ intent: 'new' }} onClick={() => setIsMenuOpen(false)}>Start tracking <ArrowIcon /></Link>
+            </nav>
+            <p className="drawer-note">Spend. Say it. Done.</p>
+          </aside>
+        </>
+      )}
 
       <main id="main-content">
         <section className="hero" id="top">
